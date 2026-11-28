@@ -121,7 +121,7 @@ export function ContentNotes({
           onBlur={() => {
             if (draftTag !== tag) onTagChange(draftTag);
           }}
-          className="max-w-[10rem] rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-bloom-700 outline-none focus:ring-2 focus:ring-bloom-300"
+          className="max-w-[10rem] rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-accent-ink outline-none focus:ring-2 focus:ring-bloom-300"
           aria-label="Tag do conteúdo"
         />
       </div>
@@ -147,7 +147,7 @@ export function ContentNotes({
                 <div className="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                   <button
                     type="button"
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-bloom-600 hover:bg-bloom-100"
+                    className="rounded-lg px-2 py-1 text-xs font-medium text-accent-ink-soft hover:bg-bloom-100"
                     onClick={() =>
                       setEditingId(editing ? null : block.id)
                     }
@@ -176,7 +176,7 @@ export function ContentNotes({
                       updateBlockBody(block.id, e.target.value)
                     }
                     rows={5}
-                    className="w-full rounded-xl border border-bloom-200 bg-white px-3 py-2 text-sm outline-none focus:border-bloom-400"
+                    className="w-full rounded-xl border border-bloom-200 bg-surface px-3 py-2 text-sm outline-none focus:border-bloom-400"
                   />
                 ) : (
                   <div className="prose-bloom text-sm leading-relaxed text-ink">
@@ -197,7 +197,7 @@ export function ContentNotes({
                       updateBlockBody(block.id, e.target.value)
                     }
                     rows={2}
-                    className="w-full rounded-xl border border-bloom-200 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-bloom-400"
+                    className="w-full rounded-xl border border-bloom-200 bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-bloom-400"
                     placeholder="LaTeX…"
                   />
                 ) : (
@@ -227,7 +227,7 @@ export function ContentNotes({
                           onChange={(e) =>
                             updateCheckText(block.id, item.id, e.target.value)
                           }
-                          className="min-w-0 flex-1 rounded-lg border border-bloom-200 bg-white px-2 py-1 text-sm outline-none focus:border-bloom-400"
+                          className="min-w-0 flex-1 rounded-lg border border-bloom-200 bg-surface px-2 py-1 text-sm outline-none focus:border-bloom-400"
                         />
                       ) : (
                         <span
@@ -252,7 +252,7 @@ export function ContentNotes({
                     <button
                       type="button"
                       onClick={() => addCheckItem(block.id)}
-                      className="text-xs font-medium text-bloom-600 hover:underline"
+                      className="text-xs font-medium text-accent-ink-soft hover:underline"
                     >
                       + Item
                     </button>
@@ -262,14 +262,14 @@ export function ContentNotes({
 
               {block.kind === "file" && (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-bloom-200 bg-bloom-50/50 px-3 py-3">
-                  <FileText className="h-4 w-4 text-bloom-600" />
+                  <FileText className="h-4 w-4 text-accent-ink-soft" />
                   {editing ? (
                     <input
                       value={block.body}
                       onChange={(e) =>
                         updateBlockBody(block.id, e.target.value)
                       }
-                      className="min-w-0 flex-1 rounded-lg border border-bloom-200 bg-white px-2 py-1 text-sm outline-none focus:border-bloom-400"
+                      className="min-w-0 flex-1 rounded-lg border border-bloom-200 bg-surface px-2 py-1 text-sm outline-none focus:border-bloom-400"
                       placeholder="Nome / referência do arquivo"
                     />
                   ) : (
@@ -278,7 +278,7 @@ export function ContentNotes({
                   <button
                     type="button"
                     onClick={() => onFileBlockAction?.(block.id)}
-                    className="text-xs font-medium text-bloom-600 hover:underline"
+                    className="text-xs font-medium text-accent-ink-soft hover:underline"
                   >
                     Abrir anexos
                   </button>
@@ -292,7 +292,7 @@ export function ContentNotes({
       <button
         type="button"
         onClick={() => setAddOpen(true)}
-        className="mt-8 text-left text-sm font-medium text-bloom-600 hover:text-bloom-700 hover:underline"
+        className="mt-8 text-left text-sm font-medium text-accent-ink-soft hover:text-accent-ink hover:underline"
       >
         + Adicionar bloco: texto · fórmula · checklist · arquivo
       </button>
@@ -322,7 +322,7 @@ export function ContentNotes({
               }}
               className="flex min-h-11 items-center gap-2 rounded-xl border border-bloom-100 bg-bloom-50/60 px-3 py-3 text-sm font-medium text-ink hover:border-bloom-300 hover:bg-bloom-100/70"
             >
-              <Icon className="h-4 w-4 text-bloom-600" />
+              <Icon className="h-4 w-4 text-accent-ink-soft" />
               {label}
             </button>
           ))}

@@ -303,7 +303,7 @@ export function LaboratorioPage() {
           <select
             value={subjectId}
             onChange={(e) => void onSubjectChange(e.target.value)}
-            className="min-h-11 rounded-full border border-bloom-200 bg-pastel-lavender px-3 py-1.5 text-xs font-semibold text-bloom-700 outline-none focus:border-bloom-400"
+            className="min-h-11 rounded-full border border-bloom-200 bg-pastel-lavender px-3 py-1.5 text-xs font-semibold text-accent-ink outline-none focus:border-bloom-400"
           >
             {subjects.length === 0 ? (
               <option value={subjectId}>{subjectName}</option>

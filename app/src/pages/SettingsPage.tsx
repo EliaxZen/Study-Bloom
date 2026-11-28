@@ -20,6 +20,7 @@ import { useSemesterStore } from "../stores/semesterStore";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useThemeStore } from "../stores/themeStore";
 import { useToastStore } from "../stores/toastStore";
+import { formControlClassName } from "../components/ui/formStyles";
 
 export function SettingsPage() {
   const semester = useSemesterStore((s) => s.semester);
@@ -159,7 +160,7 @@ export function SettingsPage() {
               max={100}
               value={w1}
               onChange={(e) => setW1(e.target.value)}
-              className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+              className={formControlClassName}
             />
           </label>
           <label className="block text-sm">
@@ -172,7 +173,7 @@ export function SettingsPage() {
               max={100}
               value={w2}
               onChange={(e) => setW2(e.target.value)}
-              className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+              className={formControlClassName}
             />
           </label>
         </div>
@@ -232,7 +233,7 @@ export function SettingsPage() {
                 showToast("Tema alternado");
               })();
             }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-bloom-200 bg-bloom-50 px-3 py-2 text-sm font-medium text-bloom-700 hover:bg-bloom-100"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-bloom-200 bg-bloom-50 px-3 py-2 text-sm font-medium text-accent-ink hover:bg-bloom-100"
           >
             Atalho claro/escuro
           </button>
@@ -246,7 +247,7 @@ export function SettingsPage() {
         <button
           type="button"
           onClick={() => setAccentOpen(true)}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-bloom-200 bg-bloom-50/60 px-3 py-2.5 text-sm font-medium text-bloom-700 hover:bg-bloom-100"
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-bloom-200 bg-bloom-50/60 px-3 py-2.5 text-sm font-medium text-accent-ink hover:bg-bloom-100"
         >
           <span className="inline-flex items-center gap-2">
             <Palette className="h-4 w-4" />
@@ -295,7 +296,7 @@ export function SettingsPage() {
                 (r) => `CSV exportado (${r.rows} linhas)`,
               )
             }
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-bloom-200 bg-bloom-50 px-3 py-2 text-sm font-medium text-bloom-700 hover:bg-bloom-100 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-bloom-200 bg-bloom-50 px-3 py-2 text-sm font-medium text-accent-ink hover:bg-bloom-100 disabled:opacity-60"
           >
             <FileSpreadsheet className="h-4 w-4" />
             Exportar CSV

@@ -27,7 +27,7 @@ export function StatCard({
         <span
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg",
-            iconWrapClassName ?? "bg-pastel-lavender text-bloom-600",
+            iconWrapClassName ?? "bg-pastel-lavender text-accent-ink-soft",
           )}
         >
           {icon}

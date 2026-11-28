@@ -10,19 +10,19 @@ type ContentBannerProps = {
 };
 
 const BANNER_GRADIENT: Record<SubjectColor, string> = {
-  pink: "from-pastel-pink via-[#fce7f3] to-[#f3e8ff]",
-  mint: "from-pastel-mint via-[#d1fae5] to-[#ecfdf5]",
-  lavender: "from-pastel-lavender via-[#ede9fe] to-[#f5f3ff]",
-  yellow: "from-pastel-yellow via-[#fef3c7] to-[#fffbeb]",
-  blue: "from-pastel-blue via-[#dbeafe] to-[#eff6ff]",
+  pink: "from-pastel-pink via-pastel-pink to-surface",
+  mint: "from-pastel-mint via-pastel-mint to-surface",
+  lavender: "from-pastel-lavender via-pastel-lavender to-surface",
+  yellow: "from-pastel-yellow via-pastel-yellow to-surface",
+  blue: "from-pastel-blue via-pastel-blue to-surface",
 };
 
 const BANNER_ACCENT: Record<SubjectColor, string> = {
-  pink: "text-[#db2777]",
-  mint: "text-emerald-700",
-  lavender: "text-bloom-700",
-  yellow: "text-amber-700",
-  blue: "text-sky-700",
+  pink: "text-pastel-pink-ink",
+  mint: "text-pastel-mint-ink",
+  lavender: "text-accent-ink",
+  yellow: "text-pastel-yellow-ink",
+  blue: "text-pastel-blue-ink",
 };
 
 const COLOR_OPTIONS: { value: SubjectColor; label: string; swatch: string }[] =
@@ -61,12 +61,12 @@ export function ContentBanner({
       <div
         className={`relative overflow-hidden rounded-2xl bg-gradient-to-r px-4 py-4 sm:px-6 sm:py-5 ${BANNER_GRADIENT[safeColor]}`}
       >
-        <div className="pointer-events-none absolute -right-8 -top-10 hidden h-40 w-40 rounded-full bg-white/40 sm:block" />
+        <div className="pointer-events-none absolute -right-8 -top-10 hidden h-40 w-40 rounded-full bg-surface/40 sm:block" />
         <div className="pointer-events-none absolute right-16 bottom-0 hidden h-24 w-24 rounded-full bg-bloom-200/30 sm:block" />
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 sm:pr-40">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-2xl font-bold shadow-sm sm:h-14 sm:w-14 sm:text-3xl ${BANNER_ACCENT[safeColor]}`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface/80 text-2xl font-bold shadow-sm sm:h-14 sm:w-14 sm:text-3xl ${BANNER_ACCENT[safeColor]}`}
             >
               {icon || "✿"}
             </span>
@@ -115,7 +115,7 @@ export function ContentBanner({
                 className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg ${
                   draftIcon === preset
                     ? "border-bloom-500 bg-bloom-100"
-                    : "border-bloom-100 bg-white hover:border-bloom-300"
+                    : "border-bloom-100 bg-surface hover:border-bloom-300"
                 }`}
               >
                 {preset}
@@ -146,7 +146,7 @@ export function ContentBanner({
             className={`rounded-xl bg-gradient-to-r px-4 py-3 ${BANNER_GRADIENT[previewColor]}`}
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-xl font-bold">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface/80 text-xl font-bold">
                 {draftIcon || "✿"}
               </span>
               <span className="text-sm font-semibold text-ink">{subjectName}</span>

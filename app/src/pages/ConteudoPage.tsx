@@ -136,7 +136,7 @@ export function ConteudoPage() {
         <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
           <Link
             to="/disciplinas"
-            className="hover:text-bloom-600 hover:underline"
+            className="hover:text-accent-ink-soft hover:underline"
           >
             Disciplinas
           </Link>

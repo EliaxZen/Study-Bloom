@@ -134,7 +134,7 @@ export function GradePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <h2 className="text-lg font-semibold text-ink">Minha grade semanal</h2>
-          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-bloom-700">
+          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-accent-ink">
             {weekBadge}
           </span>
         </div>
@@ -201,7 +201,7 @@ export function GradePage() {
                       <button
                         type="button"
                         onClick={() => openCreate(day.day, time)}
-                        className="flex h-full min-h-[64px] w-full items-center justify-center rounded-xl text-xs font-medium text-muted/70 transition hover:bg-bloom-100/60 hover:text-bloom-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bloom-400"
+                        className="flex h-full min-h-[64px] w-full items-center justify-center rounded-xl text-xs font-medium text-muted/70 transition hover:bg-bloom-100/60 hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bloom-400"
                         aria-label={`Adicionar aula em ${day.label} às ${time}`}
                       >
                         <Plus className="h-4 w-4" aria-hidden />
@@ -328,7 +328,7 @@ export function GradePage() {
               type="button"
               onClick={() => void handleDelete()}
               disabled={deleting}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
             >
               <Trash2 className="h-4 w-4" />
               {deleting ? "Excluindo…" : "Excluir aula"}

@@ -61,7 +61,7 @@ export function AttendancePanel({
                       }`}
                       aria-label={`Frequência de ${row.subjectName}`}
                     />
-                    <span className={below ? "text-rose-600" : "text-ink"}>
+                    <span className={below ? "text-pastel-pink-ink" : "text-ink"}>
                       %
                     </span>
                   </label>
@@ -75,7 +75,7 @@ export function AttendancePanel({
                   />
                 </div>
                 {below ? (
-                  <p className="mt-1 text-[11px] font-medium text-rose-600">
+                  <p className="mt-1 text-[11px] font-medium text-pastel-pink-ink">
                     Abaixo do mínimo ({minPercent}%)
                   </p>
                 ) : null}

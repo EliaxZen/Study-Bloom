@@ -224,19 +224,19 @@ export function RevisaoPage() {
           label="Para revisar hoje"
           value={String(stats?.dueToday ?? 0).padStart(2, "0")}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-lavender text-bloom-600"
+          iconWrapClassName="bg-pastel-lavender text-accent-ink-soft"
         />
         <StatCard
           label="Sequência de estudos"
           value={`${String(stats?.streakDays ?? 0).padStart(2, "0")} dias`}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-pink text-[#db2777]"
+          iconWrapClassName="bg-pastel-pink text-pastel-pink-ink"
         />
         <StatCard
           label={`Dominados (≥${MASTERED_INTERVAL_DAYS}d)`}
           value={String(stats?.mastered ?? 0)}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-mint text-emerald-700"
+          iconWrapClassName="bg-pastel-mint text-pastel-mint-ink"
         />
       </div>
 

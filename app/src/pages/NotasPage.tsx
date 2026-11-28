@@ -3,6 +3,7 @@ import { Sparkles, Trash2 } from "lucide-react";
 import { AttendancePanel } from "../components/notas/AttendancePanel";
 import { GradesTable } from "../components/notas/GradesTable";
 import { SimpleModal } from "../components/ui/SimpleModal";
+import { formControlClassName } from "../components/ui/formStyles";
 import { StatCard } from "../components/ui/StatCard";
 import { StatusMessage } from "../components/ui/StatusMessage";
 import {
@@ -257,19 +258,19 @@ export function NotasPage() {
           label="Média em Cálculo"
           value={formatGrade(calcAverage)}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-pink text-[#db2777]"
+          iconWrapClassName="bg-pastel-pink text-pastel-pink-ink"
         />
         <StatCard
           label="Frequência geral"
           value={`${generalAttendance}%`}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-mint text-emerald-700"
+          iconWrapClassName="bg-pastel-mint text-pastel-mint-ink"
         />
         <StatCard
           label="Disciplinas ativas"
           value={formatActiveSubjects(rows.length)}
           icon={<Sparkles className="h-5 w-5" />}
-          iconWrapClassName="bg-pastel-lavender text-bloom-600"
+          iconWrapClassName="bg-pastel-lavender text-accent-ink-soft"
         />
       </div>
 
@@ -372,7 +373,7 @@ export function NotasPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, subjectId: e.target.value }))
                   }
-                  className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                  className={formControlClassName}
                 >
                   {rows.map((r) => (
                     <option key={r.id} value={r.subjectId}>
@@ -393,7 +394,7 @@ export function NotasPage() {
                       slot: e.target.value as GradeAssessmentSlot,
                     }))
                   }
-                  className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                  className={formControlClassName}
                 >
                   <option value="assessment1">Avaliação 1</option>
                   <option value="assessment2">Avaliação 2</option>
@@ -411,7 +412,7 @@ export function NotasPage() {
                     setForm((f) => ({ ...f, value: e.target.value }))
                   }
                   placeholder="7,5"
-                  className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                  className={formControlClassName}
                 />
               </label>
             </>
@@ -431,7 +432,7 @@ export function NotasPage() {
                     setForm((f) => ({ ...f, assessment1: e.target.value }))
                   }
                   placeholder="—"
-                  className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                  className={formControlClassName}
                 />
               </label>
               <label className="block text-sm">
@@ -448,14 +449,14 @@ export function NotasPage() {
                     setForm((f) => ({ ...f, assessment2: e.target.value }))
                   }
                   placeholder="—"
-                  className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                  className={formControlClassName}
                 />
               </label>
               <button
                 type="button"
                 onClick={() => void handleClearAssessments()}
                 disabled={clearing}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
               >
                 <Trash2 className="h-4 w-4" />
                 {clearing ? "Limpando…" : "Limpar avaliações"}

@@ -53,8 +53,8 @@ export function FavoritePinButton({
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full transition-colors",
         active
-          ? "bg-pastel-pink text-bloom-600 shadow-sm"
-          : "bg-bloom-50 text-muted hover:bg-pastel-pink/70 hover:text-bloom-600",
+          ? "bg-pastel-pink text-accent-ink-soft shadow-sm"
+          : "bg-bloom-50 text-muted hover:bg-pastel-pink/70 hover:text-accent-ink-soft",
         dim,
         className,
       )}

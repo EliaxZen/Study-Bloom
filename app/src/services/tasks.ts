@@ -125,25 +125,25 @@ export const KANBAN_COLUMNS: KanbanColumnMeta[] = [
     status: "todo",
     title: "A fazer",
     accent: "bg-bloom-500",
-    tagClass: "bg-pastel-lavender text-bloom-700",
+    tagClass: "bg-pastel-lavender text-accent-ink",
   },
   {
     status: "doing",
     title: "Em andamento",
     accent: "bg-sky-400",
-    tagClass: "bg-pastel-blue text-sky-800",
+    tagClass: "bg-pastel-blue text-pastel-blue-ink",
   },
   {
     status: "review",
     title: "Em revisão",
     accent: "bg-amber-400",
-    tagClass: "bg-pastel-yellow text-amber-800",
+    tagClass: "bg-pastel-yellow text-pastel-yellow-ink",
   },
   {
     status: "done",
     title: "Concluído",
     accent: "bg-emerald-400",
-    tagClass: "bg-pastel-mint text-emerald-800",
+    tagClass: "bg-pastel-mint text-pastel-mint-ink",
   },
 ];
 

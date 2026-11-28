@@ -117,7 +117,7 @@ export function MonthCalendar({
               <span
                 className={
                   isToday
-                    ? "inline-flex items-center rounded-md bg-pastel-lavender px-1.5 font-semibold text-bloom-700"
+                    ? "inline-flex items-center rounded-md bg-pastel-lavender px-1.5 font-semibold text-accent-ink"
                     : undefined
                 }
                 title={isToday ? "Hoje" : undefined}

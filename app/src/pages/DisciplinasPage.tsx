@@ -173,7 +173,7 @@ export function DisciplinasPage() {
                       {subject.description}
                     </p>
                   </div>
-                  <span className="inline-flex rounded-full bg-pastel-lavender px-2.5 py-1 text-xs font-medium text-bloom-700">
+                  <span className="inline-flex rounded-full bg-pastel-lavender px-2.5 py-1 text-xs font-medium text-accent-ink">
                     {subject.materialsCount} materiais
                   </span>
                 </div>
@@ -183,7 +183,7 @@ export function DisciplinasPage() {
                   type="button"
                   aria-label={`Editar ${subject.name}`}
                   onClick={() => openEdit(subject)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm hover:bg-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-surface"
                   {...press}
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ export function DisciplinasPage() {
                   onClick={() => {
                     void handleDelete(subject);
                   }}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow-sm hover:bg-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-surface/90 text-rose-600 shadow-sm hover:bg-surface"
                   {...press}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -233,7 +233,7 @@ export function DisciplinasPage() {
                   Personalize capa, ícone e cor
                 </p>
               </div>
-              <span className="inline-flex rounded-full bg-pastel-lavender px-2.5 py-1 text-xs font-medium text-bloom-700">
+              <span className="inline-flex rounded-full bg-pastel-lavender px-2.5 py-1 text-xs font-medium text-accent-ink">
                 Criar disciplina
               </span>
             </div>

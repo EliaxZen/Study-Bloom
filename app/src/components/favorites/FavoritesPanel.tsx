@@ -84,7 +84,7 @@ export function FavoritesPanel({ open, onClose }: FavoritesPanelProps) {
                   id={titleId}
                   className="flex items-center gap-2 text-lg font-bold text-ink"
                 >
-                  <Heart className="h-4 w-4 fill-current text-bloom-600" />
+                  <Heart className="h-4 w-4 fill-current text-accent-ink-soft" />
                   Favoritos
                 </h2>
                 <p className="mt-1 text-sm text-muted">
@@ -134,7 +134,7 @@ export function FavoritesPanel({ open, onClose }: FavoritesPanelProps) {
                               )}
                             >
                               {item.icon ?? (
-                                <KindIcon className="h-4 w-4 text-bloom-600" />
+                                <KindIcon className="h-4 w-4 text-accent-ink-soft" />
                               )}
                             </span>
                             <span className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ export function FavoritesPanel({ open, onClose }: FavoritesPanelProps) {
                             type="button"
                             aria-label={`Remover ${item.title}`}
                             onClick={() => remove(item.id)}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-pastel-pink hover:text-bloom-600"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-pastel-pink hover:text-accent-ink-soft"
                             {...press}
                           >
                             <Heart className="h-4 w-4 fill-current" />

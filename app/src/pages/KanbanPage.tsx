@@ -16,6 +16,7 @@ import {
 import { motion } from "motion/react";
 import { Plus, Trash2 } from "lucide-react";
 import { SimpleModal } from "../components/ui/SimpleModal";
+import { formControlClassName } from "../components/ui/formStyles";
 import { StatusMessage } from "../components/ui/StatusMessage";
 import { useSubjects } from "../hooks/useSubjects";
 import {
@@ -229,7 +230,7 @@ function Column({
       <button
         type="button"
         onClick={onAdd}
-        className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-bloom-200 py-2.5 text-sm font-medium text-muted hover:border-bloom-300 hover:bg-surface/70 hover:text-bloom-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bloom-500"
+        className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-bloom-200 py-2.5 text-sm font-medium text-muted hover:border-bloom-300 hover:bg-surface/70 hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bloom-500"
       >
         <Plus className="h-3.5 w-3.5" />
         Adicionar tarefa
@@ -370,6 +371,7 @@ export function KanbanPage() {
 
   const onDelete = async () => {
     if (!editingId) return;
+    if (!window.confirm("Excluir esta tarefa?")) return;
     setDeleting(true);
     try {
       await deleteTask(editingId);
@@ -443,7 +445,7 @@ export function KanbanPage() {
             id="kanban-subject-filter"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="min-h-11 rounded-xl bg-pastel-lavender px-3 py-2 text-sm font-medium text-bloom-700 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bloom-500"
+            className="min-h-11 rounded-xl bg-pastel-lavender px-3 py-2 text-sm font-medium text-accent-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bloom-500"
           >
             <option value="all">Todas as disciplinas</option>
             {subjects.map((s) => (
@@ -523,7 +525,7 @@ export function KanbanPage() {
         submitDisabled={subjects.length === 0}
         submitting={deleting ? true : undefined}
         title={editingId ? "Editar tarefa" : "Nova tarefa"}
-        description="Título, disciplina, prioridade e prazo — salvos no store local."
+        description="Título, disciplina, prioridade e prazo."
       >
         <div className="space-y-3">
           <label className="block text-sm">
@@ -535,7 +537,7 @@ export function KanbanPage() {
                 setDraft((d) => ({ ...d, title: e.target.value }))
               }
               placeholder="Ex.: Revisar sub-redes"
-              className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+              className={formControlClassName}
               autoFocus
             />
           </label>
@@ -547,7 +549,7 @@ export function KanbanPage() {
               onChange={(e) =>
                 setDraft((d) => ({ ...d, subjectId: e.target.value }))
               }
-              className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+              className={formControlClassName}
             >
               {subjects.length === 0 ? (
                 <option value="">Sem disciplinas</option>
@@ -572,7 +574,7 @@ export function KanbanPage() {
                     priority: e.target.value as TaskPriority,
                   }))
                 }
-                className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                className={formControlClassName}
               >
                 {PRIORITY_OPTIONS.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -590,7 +592,7 @@ export function KanbanPage() {
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, dueDate: e.target.value }))
                 }
-                className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+                className={formControlClassName}
               />
             </label>
           </div>
@@ -605,7 +607,7 @@ export function KanbanPage() {
                   status: e.target.value as TaskStatus,
                 }))
               }
-              className="w-full rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm outline-none focus:border-bloom-400"
+              className={formControlClassName}
             >
               {KANBAN_COLUMNS.map((c) => (
                 <option key={c.status} value={c.status}>
@@ -620,7 +622,7 @@ export function KanbanPage() {
               type="button"
               onClick={() => void onDelete()}
               disabled={deleting}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
             >
               <Trash2 className="h-4 w-4" />
               {deleting ? "Excluindo…" : "Excluir tarefa"}

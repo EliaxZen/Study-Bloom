@@ -79,7 +79,7 @@ export function ReminderList({
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface/70",
                     reminder.completed
-                      ? "bg-emerald-500/20 text-emerald-700"
+                      ? "bg-emerald-500/20 text-pastel-mint-ink"
                       : "text-ink/70",
                   )}
                   aria-label={

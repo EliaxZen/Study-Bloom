@@ -74,7 +74,7 @@ export function CodeEditorPanel({
     <section className="rounded-2xl border border-bloom-100 bg-surface p-4 shadow-sm sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold text-ink">Editor de código</h3>
-        <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-bloom-700">
+        <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-accent-ink">
           {language}
           {dirty ? " · editado" : ""}
         </span>
@@ -109,7 +109,7 @@ export function CodeEditorPanel({
           type="button"
           onClick={() => void run()}
           disabled={running}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60 sm:min-h-0 sm:flex-none"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 sm:min-h-0 sm:flex-none"
         >
           <Play className="h-4 w-4" />
           {running ? "Executando…" : "Executar"}
@@ -128,7 +128,7 @@ export function CodeEditorPanel({
         <button
           type="button"
           onClick={() => void copy()}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-pastel-lavender px-4 py-2.5 text-sm font-semibold text-bloom-700 hover:brightness-95 sm:min-h-0 sm:flex-none"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-pastel-lavender px-4 py-2.5 text-sm font-semibold text-accent-ink hover:brightness-95 sm:min-h-0 sm:flex-none"
         >
           <Copy className="h-4 w-4" />
           Copiar código

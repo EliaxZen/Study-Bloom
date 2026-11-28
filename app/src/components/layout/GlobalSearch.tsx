@@ -228,7 +228,7 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                   Buscando…
                 </p>
               ) : error ? (
-                <p className="px-3 py-6 text-center text-sm text-rose-600">
+                <p className="px-3 py-6 text-center text-sm text-pastel-pink-ink">
                   {error}
                 </p>
               ) : results.length === 0 ? (
@@ -251,7 +251,7 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                           className={cn(
                             "flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
                             active
-                              ? "bg-bloom-100 text-bloom-800"
+                              ? "bg-bloom-100 text-accent-ink"
                               : "text-ink hover:bg-bloom-50",
                           )}
                         >
@@ -259,7 +259,7 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                             className={cn(
                               "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
                               active
-                                ? "bg-surface text-bloom-600"
+                                ? "bg-surface text-accent-ink-soft"
                                 : "bg-bloom-50 text-bloom-500",
                             )}
                           >
@@ -283,7 +283,7 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
 
             <div className="flex items-center justify-between gap-2 border-t border-bloom-100 px-3 py-2 text-[11px] text-muted sm:px-4">
               <span>↑↓ navegar · Enter abrir · Esc fechar</span>
-              <span className="rounded-md bg-bloom-50 px-1.5 py-0.5 font-medium text-bloom-700">
+              <span className="rounded-md bg-bloom-50 px-1.5 py-0.5 font-medium text-accent-ink">
                 {globalSearchShortcutLabel()}
               </span>
             </div>

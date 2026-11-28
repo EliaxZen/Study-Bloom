@@ -43,7 +43,7 @@ export function FormField({
         </span>
       ) : null}
       {error ? (
-        <span id={errorId} role="alert" className="mt-1 block text-xs text-rose-600">
+        <span id={errorId} role="alert" className="mt-1 block text-xs text-pastel-pink-ink">
           {error}
         </span>
       ) : null}

@@ -30,7 +30,7 @@ function GoalCell({ row, weights }: { row: GradeRow; weights: GradeWeights }) {
     return <span className="text-xs text-muted">Sem avaliações restantes</span>;
   }
   return (
-    <span className="text-sm font-semibold text-bloom-700">
+    <span className="text-sm font-semibold text-accent-ink">
       {formatGrade(goal.needed)}
       <span className="ml-1 text-[11px] font-normal text-muted">nas restantes</span>
     </span>
@@ -77,7 +77,7 @@ export function GradesTable({
         <div className="overflow-x-auto rounded-xl border border-bloom-100">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="bg-pastel-lavender/80 text-xs font-semibold text-bloom-700">
+              <tr className="bg-pastel-lavender/80 text-xs font-semibold text-accent-ink">
                 <th className="sticky left-0 z-10 bg-pastel-lavender px-3 py-3 sm:px-4">
                   Disciplina
                 </th>
@@ -127,7 +127,7 @@ export function GradesTable({
                     <button
                       type="button"
                       onClick={() => onEdit?.(row)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-bloom-100 hover:text-bloom-700"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-bloom-100 hover:text-accent-ink"
                       aria-label={`Editar notas de ${row.subjectName}`}
                     >
                       <Pencil className="h-3.5 w-3.5" />

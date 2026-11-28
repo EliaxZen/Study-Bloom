@@ -36,7 +36,7 @@ export function LatexPanel({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold text-ink">Editor de LaTeX</h3>
         {dirty ? (
-          <span className="rounded-full bg-pastel-pink px-2.5 py-0.5 text-[11px] font-semibold text-bloom-700">
+          <span className="rounded-full bg-pastel-pink px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
             editado
           </span>
         ) : null}

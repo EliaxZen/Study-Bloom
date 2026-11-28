@@ -33,9 +33,9 @@ const SHORT_NAMES: Record<string, string> = {
 };
 
 const STAT_ICON_BG = {
-  lavender: "bg-pastel-lavender text-bloom-600",
-  blue: "bg-pastel-blue text-sky-600",
-  pink: "bg-pastel-pink text-rose-500",
+  lavender: "bg-pastel-lavender text-accent-ink-soft",
+  blue: "bg-pastel-blue text-pastel-blue-ink",
+  pink: "bg-pastel-pink text-pastel-pink-ink",
 } as const;
 
 function todayLabel(now = new Date()) {
@@ -187,7 +187,7 @@ export function InicioPage() {
       <section className="rounded-2xl border border-bloom-100/80 bg-surface p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-ink">Hoje</h2>
-          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-bloom-700">
+          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-accent-ink">
             {todayLabel()}
           </span>
         </div>
@@ -234,12 +234,12 @@ export function InicioPage() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-ink">Agenda de hoje</h2>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-bloom-700">
+              <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-accent-ink">
                 {todayLabel()}
               </span>
               <Link
                 to="/grade"
-                className="text-xs font-medium text-bloom-600 hover:text-bloom-700"
+                className="text-xs font-medium text-accent-ink-soft hover:text-accent-ink"
               >
                 Grade →
               </Link>
@@ -252,7 +252,7 @@ export function InicioPage() {
               Nenhuma aula marcada para hoje.{" "}
               <Link
                 to="/grade"
-                className="font-medium text-bloom-600 hover:text-bloom-700"
+                className="font-medium text-accent-ink-soft hover:text-accent-ink"
               >
                 Ver grade
               </Link>
@@ -291,7 +291,7 @@ export function InicioPage() {
             </h2>
             <Link
               to="/kanban"
-              className="text-xs font-medium text-bloom-600 hover:text-bloom-700"
+              className="text-xs font-medium text-accent-ink-soft hover:text-accent-ink"
             >
               Kanban →
             </Link>
@@ -303,7 +303,7 @@ export function InicioPage() {
               Sem entregas próximas.{" "}
               <Link
                 to="/kanban"
-                className="font-medium text-bloom-600 hover:text-bloom-700"
+                className="font-medium text-accent-ink-soft hover:text-accent-ink"
               >
                 Abrir Kanban
               </Link>
@@ -337,7 +337,7 @@ export function InicioPage() {
                       <Link
                         to="/kanban"
                         className={cn(
-                          "text-sm font-medium hover:text-bloom-700",
+                          "text-sm font-medium hover:text-accent-ink",
                           delivery.done
                             ? "text-muted line-through"
                             : "text-ink",
@@ -349,7 +349,7 @@ export function InicioPage() {
                       <Link
                         to="/calendario"
                         className={cn(
-                          "text-sm font-medium hover:text-bloom-700",
+                          "text-sm font-medium hover:text-accent-ink",
                           delivery.done
                             ? "text-muted line-through"
                             : "text-ink",
@@ -378,7 +378,7 @@ export function InicioPage() {
           <h2 className="text-base font-semibold text-ink">Minhas disciplinas</h2>
           <Link
             to="/disciplinas"
-            className="text-sm font-medium text-bloom-600 hover:text-bloom-700"
+            className="text-sm font-medium text-accent-ink-soft hover:text-accent-ink"
           >
             Ver todas →
           </Link>
@@ -393,7 +393,7 @@ export function InicioPage() {
             Nenhuma disciplina ainda.{" "}
             <Link
               to="/disciplinas"
-              className="font-medium text-bloom-600 hover:text-bloom-700"
+              className="font-medium text-accent-ink-soft hover:text-accent-ink"
             >
               Adicionar em Disciplinas
             </Link>

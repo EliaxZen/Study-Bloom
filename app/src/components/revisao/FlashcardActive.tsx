@@ -52,10 +52,10 @@ export function FlashcardActive({
           Flashcards / {deckName}
         </h3>
         <div className="flex flex-wrap gap-2">
-          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-bloom-700">
-            {empty ? "Nada due" : `Restam ${total} na fila`}
+          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-semibold text-accent-ink">
+            {empty ? "Nada pendente" : `Restam ${total} na fila`}
           </span>
-          <span className="rounded-full bg-pastel-mint px-3 py-1 text-xs font-semibold text-emerald-800">
+          <span className="rounded-full bg-pastel-mint px-3 py-1 text-xs font-semibold text-pastel-mint-ink">
             {empty ? "Fila limpa" : "Revisão de hoje"}
           </span>
         </div>

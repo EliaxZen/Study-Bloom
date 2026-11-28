@@ -259,7 +259,7 @@ export function CalendarioPage() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, alertEnabled: e.target.checked }))
               }
-              className="h-4 w-4 rounded border-bloom-300 text-bloom-600"
+              className="h-4 w-4 rounded border-bloom-300 text-accent-ink-soft"
             />
             Ativar alerta
           </label>
@@ -290,7 +290,7 @@ export function CalendarioPage() {
               type="button"
               onClick={() => void handleDelete()}
               disabled={deleting}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
             >
               <Trash2 className="h-4 w-4" />
               {deleting ? "Excluindo…" : "Excluir evento"}

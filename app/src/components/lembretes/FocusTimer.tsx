@@ -251,7 +251,7 @@ export function FocusTimer({
         aria-live="polite"
         aria-atomic="true"
         aria-label={`Tempo restante ${formatSeconds(secondsLeft)}`}
-        className="mt-6 break-all text-4xl font-bold tracking-tight text-bloom-600 tabular-nums sm:text-5xl"
+        className="mt-6 break-all text-4xl font-bold tracking-tight text-accent-ink-soft tabular-nums sm:text-5xl"
       >
         {formatSeconds(secondsLeft)}
       </p>

@@ -89,7 +89,7 @@ export function UpdateDialog({
             exit="exit"
           >
             <div className="bg-gradient-to-br from-pastel-lavender via-bloom-50 to-pastel-pink px-5 pb-4 pt-5">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/80 text-bloom-600 shadow-sm">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-surface/80 text-accent-ink-soft shadow-sm">
                 <Sparkles className="h-5 w-5" aria-hidden />
               </div>
               <h2 id={titleId} className="text-lg font-bold text-ink">

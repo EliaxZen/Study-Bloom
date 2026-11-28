@@ -164,12 +164,12 @@ export function AppShell() {
       >
         <div className={cn("mb-5", railCollapsed ? "px-1" : "px-2")}>
           <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bloom-100 text-lg text-bloom-600 lg:h-8 lg:w-8">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bloom-100 text-lg text-accent-ink-soft lg:h-8 lg:w-8">
               ✿
             </span>
             {!railCollapsed ? (
               <div className="min-w-0 flex-1 overflow-hidden">
-                <p className="truncate text-base font-bold tracking-tight text-bloom-700">
+                <p className="truncate text-base font-bold tracking-tight text-accent-ink">
                   study bloom
                 </p>
                 <p className="truncate text-xs text-muted">organize & floresça</p>
@@ -205,7 +205,7 @@ export function AppShell() {
                   return cn(
                     "relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors lg:min-h-0",
                     railCollapsed && "justify-center px-2",
-                    active ? "text-bloom-700" : "text-muted hover:text-ink",
+                    active ? "text-accent-ink" : "text-muted hover:text-ink",
                   );
                 }}
               >
@@ -268,13 +268,13 @@ export function AppShell() {
           ) : (
             <div className="rounded-2xl bg-pastel-lavender p-4">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-bloom-700">
+                <p className="text-xs font-semibold text-accent-ink">
                   ✦ Meu semestre
                 </p>
                 <motion.button
                   type="button"
                   onClick={() => setSemesterModalOpen(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-bloom-600 hover:bg-bloom-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-accent-ink-soft hover:bg-bloom-100"
                   aria-label="Editar semestre e curso"
                   title="Editar"
                   {...press}
@@ -285,7 +285,7 @@ export function AppShell() {
               <button
                 type="button"
                 onClick={() => setSemesterModalOpen(true)}
-                className="mt-1 w-full text-left text-sm text-ink hover:text-bloom-700"
+                className="mt-1 w-full text-left text-sm text-ink hover:text-accent-ink"
               >
                 <span className="block truncate">
                   {semester.label} · {courseLabel}
@@ -295,20 +295,20 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={() => setThemeOpen(true)}
-                  className="min-h-11 text-left text-xs font-medium text-bloom-600 hover:underline lg:min-h-0"
+                  className="min-h-11 text-left text-xs font-medium text-accent-ink hover:underline lg:min-h-0"
                 >
                   Personalizar tema ↗
                 </button>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     to="/configuracoes"
-                    className="min-h-11 text-left text-xs font-medium text-muted hover:text-bloom-700 hover:underline lg:min-h-0"
+                    className="min-h-11 text-left text-xs font-medium text-muted hover:text-accent-ink hover:underline lg:min-h-0"
                   >
                     Configurações
                   </Link>
                   <ThemeToggle
                     compact
-                    className="ml-auto h-9 w-9 text-bloom-700 hover:bg-white/70 hover:text-bloom-700"
+                    className="ml-auto h-9 w-9 text-accent-ink hover:bg-surface/70 hover:text-accent-ink"
                   />
                 </div>
               </div>
@@ -332,7 +332,7 @@ export function AppShell() {
           <div className="flex min-w-0 items-start gap-2 sm:gap-3">
             <motion.button
               type="button"
-              className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-bloom-50 text-bloom-700 hover:bg-bloom-100 lg:hidden"
+              className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-bloom-50 text-accent-ink hover:bg-bloom-100 lg:hidden"
               aria-label="Abrir menu"
               aria-expanded={mobileOpen}
               aria-controls="app-sidebar"
@@ -359,14 +359,14 @@ export function AppShell() {
               transition={springSoft}
             >
               <span className="min-w-0">
-                <span className="block truncate text-xs font-semibold text-bloom-700">
+                <span className="block truncate text-xs font-semibold text-accent-ink">
                   {semester.label}
                 </span>
                 <span className="block truncate text-[11px] text-muted">
                   {compactCourseName(semester.course, 20)}
                 </span>
               </span>
-              <Pencil className="h-3.5 w-3.5 shrink-0 text-bloom-600" />
+              <Pencil className="h-3.5 w-3.5 shrink-0 text-accent-ink-soft" />
             </motion.button>
             <motion.button
               type="button"
@@ -379,14 +379,14 @@ export function AppShell() {
             >
               <Search className="h-4 w-4 text-bloom-500" />
               <span className="max-w-[9rem] truncate">Buscar…</span>
-              <kbd className="rounded-md bg-bloom-50 px-1.5 py-0.5 text-[10px] font-semibold text-bloom-700">
+              <kbd className="rounded-md bg-bloom-50 px-1.5 py-0.5 text-[10px] font-semibold text-accent-ink">
                 {shortcutLabel}
               </kbd>
             </motion.button>
             <motion.button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-bloom-50 text-bloom-600 shadow-sm sm:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-bloom-50 text-accent-ink-soft shadow-sm sm:hidden"
               aria-label={`Buscar (${shortcutLabel})`}
               {...press}
               transition={springSoft}
@@ -396,7 +396,7 @@ export function AppShell() {
             <motion.button
               type="button"
               onClick={() => setFavoritesOpen(true)}
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-pink text-bloom-600 shadow-sm sm:h-10 sm:w-10"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-pink text-accent-ink-soft shadow-sm sm:h-10 sm:w-10"
               aria-label="Favoritos"
               aria-expanded={favoritesOpen}
               {...press}

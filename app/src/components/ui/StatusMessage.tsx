@@ -8,7 +8,7 @@ type StatusMessageProps = {
 const STYLES = {
   loading: "text-muted",
   empty: "text-muted",
-  error: "text-rose-600",
+  error: "text-pastel-pink-ink",
 } as const;
 
 /** Mensagem leve de loading / vazio / erro — sem card extra */

@@ -101,7 +101,7 @@ export function ThemeToggle({
             onClick={() => select(value)}
             className={cn(
               "relative flex min-h-9 flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[0.7rem] font-semibold transition-colors",
-              active ? "text-bloom-700" : "text-muted hover:text-ink",
+              active ? "text-accent-ink" : "text-muted hover:text-ink",
             )}
             aria-pressed={active}
             title={label}

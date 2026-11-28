@@ -147,7 +147,7 @@ export function FilesPanel({
               key={file.id}
               className="flex items-center gap-2 rounded-xl border border-bloom-100 bg-bloom-50/50 px-3 py-3"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pastel-lavender text-bloom-600">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pastel-lavender text-accent-ink-soft">
                 <FileText className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -168,7 +168,7 @@ export function FilesPanel({
                     onClick={() => {
                       void handleOpen(file);
                     }}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-bloom-600 hover:bg-bloom-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-accent-ink-soft hover:bg-bloom-100 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ExternalLink className="h-4 w-4" />
                   </button>
@@ -212,7 +212,7 @@ export function FilesPanel({
                 onClick={() => {
                   void handlePick();
                 }}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm font-semibold text-bloom-700 hover:bg-bloom-100"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-bloom-200 bg-bloom-50/50 px-3 py-2.5 text-sm font-semibold text-accent-ink hover:bg-bloom-100"
               >
                 {pickedLabel ? "Trocar arquivo…" : "Selecionar arquivo…"}
               </button>

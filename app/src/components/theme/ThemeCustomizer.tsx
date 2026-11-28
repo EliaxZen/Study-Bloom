@@ -184,7 +184,7 @@ export function ThemeCustomizer({ open, onClose }: ThemeCustomizerProps) {
             <div className="mt-4 rounded-xl border border-bloom-100 bg-bloom-50/50 p-3">
               <label
                 htmlFor="accent-hex"
-                className="text-xs font-semibold text-bloom-700"
+                className="text-xs font-semibold text-accent-ink"
               >
                 Cor customizada
               </label>
@@ -235,7 +235,7 @@ export function ThemeCustomizer({ open, onClose }: ThemeCustomizerProps) {
               aria-hidden
             >
               <div className="bg-bloom-100 px-3 py-2">
-                <p className="text-[11px] font-semibold text-bloom-700">
+                <p className="text-[11px] font-semibold text-accent-ink">
                   Prévia
                 </p>
               </div>
@@ -243,10 +243,10 @@ export function ThemeCustomizer({ open, onClose }: ThemeCustomizerProps) {
                 <span className="rounded-full bg-bloom-600 px-3 py-1 text-xs font-semibold text-white">
                   Botão
                 </span>
-                <span className="rounded-full bg-bloom-100 px-3 py-1 text-xs font-medium text-bloom-700">
+                <span className="rounded-full bg-bloom-100 px-3 py-1 text-xs font-medium text-accent-ink">
                   Chip
                 </span>
-                <span className="text-sm font-medium text-bloom-600">
+                <span className="text-sm font-medium text-accent-ink-soft">
                   Link ✿
                 </span>
               </div>
