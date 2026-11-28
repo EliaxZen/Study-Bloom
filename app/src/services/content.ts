@@ -433,6 +433,10 @@ export async function getContentPage(
   const resolvedSubjectId = (subjectId ?? "").trim() || "calc-1";
   const resolvedSlug = (slug ?? "").trim() || "integrais";
   const subject = await getSubjectById(resolvedSubjectId);
+  if (!subject) {
+    // Sem isso, ensureTopic grava um tópico órfão para uma disciplina fantasma.
+    throw new Error("Disciplina não encontrada.");
+  }
 
   let topics = loadTopics();
   const ensured = ensureTopic(topics, resolvedSubjectId, resolvedSlug);
@@ -443,9 +447,9 @@ export async function getContentPage(
 
   return {
     subjectId: resolvedSubjectId,
-    subjectName: subject?.name ?? "Disciplina",
-    subjectIcon: subject?.icon ?? "✿",
-    subjectColor: subject?.color ?? "pink",
+    subjectName: subject.name,
+    subjectIcon: subject.icon,
+    subjectColor: subject.color,
     slug: resolvedSlug,
     topicKey,
     breadcrumb: slugToBreadcrumb(resolvedSlug),

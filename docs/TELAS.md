@@ -14,6 +14,7 @@ Cada tela do Figma ↔ rota ↔ arquivo.
 | 08 | Calendário acadêmico | `/calendario` | `pages/CalendarioPage.tsx` |
 | 09 | Revisão e flashcards | `/revisao` | `pages/RevisaoPage.tsx` |
 | 10 | Editor código e LaTeX | `/laboratorio` | `pages/LaboratorioPage.tsx` |
+| — | Configurações (fora do Figma) | `/configuracoes` | `pages/SettingsPage.tsx` |
 
 Prints: `design/screens/01-….png` … `10-….png`  
 Spec longa: `design/spec/prototype-completo.md`  

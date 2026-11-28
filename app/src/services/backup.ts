@@ -470,6 +470,14 @@ export function parseBackupJson(raw: string): BackupPayload {
   }
 
   const data = result.data;
+  if (
+    data.version > BACKUP_FILE_VERSION ||
+    (data.schemaVersion ?? 0) > SCHEMA_VERSION
+  ) {
+    throw new Error(
+      "Backup criado por uma versão mais nova do Study Bloom — atualize o app antes de importar.",
+    );
+  }
   return {
     format: data.format,
     version: data.version,
@@ -606,23 +614,41 @@ export async function applyBackupPayload(
   await runMigrations();
   const db = await getDb();
 
-  if (mode === "replace") {
+  const insertOrder = [...USER_DATA_TABLES].reverse();
+  const insertAll = async (
+    source: BackupPayload["tables"],
+  ): Promise<{ tables: number; rows: number }> => {
+    let tables = 0;
+    let rows = 0;
+    for (const name of insertOrder) {
+      const list = source[name];
+      if (!list || list.length === 0) continue;
+      if (!(await tableExists(db, name))) continue;
+      tables += 1;
+      for (const row of list) {
+        await upsertRow(db, name, row);
+        rows += 1;
+      }
+    }
+    return { tables, rows };
+  };
+
+  // Snapshot antes de apagar: o pool do plugin-sql não garante transação entre chamadas.
+  const snapshot = mode === "replace" ? await buildBackupPayload() : null;
+  if (snapshot) {
     await wipeUserTables(db);
   }
 
   let tables = 0;
   let rows = 0;
-  const insertOrder = [...USER_DATA_TABLES].reverse();
-
-  for (const name of insertOrder) {
-    const list = payload.tables[name];
-    if (!list || list.length === 0) continue;
-    if (!(await tableExists(db, name))) continue;
-    tables += 1;
-    for (const row of list) {
-      await upsertRow(db, name, row);
-      rows += 1;
+  try {
+    ({ tables, rows } = await insertAll(payload.tables));
+  } catch (error) {
+    if (snapshot) {
+      await wipeUserTables(db);
+      await insertAll(snapshot.tables);
     }
+    throw error;
   }
 
   applyClientPrefs(payload.client as BackupClientPrefs | undefined);

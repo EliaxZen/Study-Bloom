@@ -65,7 +65,7 @@ export function DeckList({
                   {deck.name}
                 </p>
                 <p className="text-xs text-ink/60">
-                  {deck.cardCount} cartões
+                  {deck.cardCount} {deck.cardCount === 1 ? "cartão" : "cartões"}
                   {deck.dueCount > 0
                     ? ` · ${deck.dueCount} due`
                     : " · em dia"}
