@@ -1,6 +1,6 @@
 /**
  * Store do tema — acento (P3) + mode claro/escuro (P4 compartilhado).
- * Persistência: themePersistence (SQLite → plugin-store → localStorage).
+ * Persistência: themePersistence (SQLite no Tauri, localStorage no browser).
  */
 
 import { create } from "zustand";

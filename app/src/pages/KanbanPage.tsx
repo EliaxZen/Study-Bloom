@@ -25,6 +25,7 @@ import {
   pressableReduced,
   useReducedMotionPreference,
 } from "../lib/motion";
+import { isOverdue } from "../lib/dueDates";
 import { cn } from "../lib/utils";
 import {
   KANBAN_COLUMNS,
@@ -77,6 +78,7 @@ function TaskCard({
   dragging?: boolean;
 }) {
   const due = formatDueLabel(task.dueDate);
+  const overdue = isOverdue(task.dueDate, task.status === "done");
 
   return (
     <div
@@ -97,8 +99,15 @@ function TaskCard({
           {task.tag}
         </span>
         {due ? (
-          <span className="inline-flex rounded-full bg-bloom-50 px-2.5 py-1 text-[11px] font-medium text-muted">
-            {due}
+          <span
+            className={cn(
+              "inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium",
+              overdue
+                ? "bg-rose-100 font-semibold text-rose-700"
+                : "bg-bloom-50 text-muted",
+            )}
+          >
+            {overdue ? `Atrasada · ${due}` : due}
           </span>
         ) : null}
       </div>

@@ -1,7 +1,8 @@
 /**
  * Backup export/import (JSON; CSV opcional)
  * ----------------------------------------
- * Tauri: tabelas SQLite + prefs do cliente (Zustand).
+ * Tauri: tabelas SQLite + prefs do cliente (Zustand) + dump das chaves
+ * localStorage que ainda não migraram para o SQLite.
  * Web (Vite): dump das chaves localStorage study-bloom* + prefs.
  * Import: merge ou replace — replace SEMPRE exige confirmação.
  */
@@ -12,6 +13,13 @@ import {
   USER_DATA_TABLES,
 } from "./db/migrations";
 import { getDb, runMigrations } from "./database";
+import {
+  importLocalStorageData,
+  LEGACY_IMPORT_FLAG,
+} from "./db/legacyImport";
+import { taskFromRow, TASKS_STORAGE_KEY } from "./tasks";
+import { CONTENT_TOPICS_STORAGE_KEY, STORAGE_ATTACHMENTS } from "./content";
+import { THEME_STORAGE_KEY } from "./themePersistence";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useSemesterStore } from "../stores/semesterStore";
 import { useFocusStore } from "../stores/focusStore";
@@ -47,6 +55,24 @@ export const WEB_BACKUP_STORAGE_KEYS = [
   "study-bloom-favorites",
   "study-bloom-notified",
 ] as const;
+
+/** No Tauri estes dados vivem no SQLite; a cópia localStorage é legado/cache. */
+const SQLITE_BACKED_STORAGE_KEYS: readonly string[] = [
+  TASKS_STORAGE_KEY,
+  CONTENT_TOPICS_STORAGE_KEY,
+  STORAGE_ATTACHMENTS,
+  THEME_STORAGE_KEY,
+];
+
+function withoutSqliteBackedKeys(
+  dump: Record<string, string> | undefined,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(dump ?? {}).filter(
+      ([key]) => !SQLITE_BACKED_STORAGE_KEYS.includes(key),
+    ),
+  );
+}
 
 /** localStorage de serviços → tabela SQLite (import web a partir de backup Tauri). */
 const WEB_TABLE_TO_STORAGE: Partial<
@@ -257,16 +283,29 @@ function writeWebLocalStorage(dump: Record<string, string> | undefined): number 
   return wrote;
 }
 
-/** Espelha linhas de tabelas SQLite nas chaves web conhecidas (backup desktop → web). */
-function applySqliteTablesToWeb(tables: BackupPayload["tables"]): number {
+/**
+ * Espelha linhas de tabelas SQLite nas chaves web conhecidas (backup desktop → web).
+ * onlySqliteBacked: backup Tauri v2 já traz o resto no dump localStorage —
+ * as demais tabelas SQLite ali são só seed e não devem sobrescrevê-lo.
+ */
+function applySqliteTablesToWeb(
+  tables: BackupPayload["tables"],
+  onlySqliteBacked: boolean,
+): number {
   if (typeof localStorage === "undefined") return 0;
   let wrote = 0;
 
   for (const [table, storageKey] of Object.entries(WEB_TABLE_TO_STORAGE)) {
     const rows = tables[table];
     if (!rows || !Array.isArray(rows)) continue;
+    // Backup web: tabelas vazias não podem zerar o que veio no dump.
+    if (onlySqliteBacked && (table !== "tasks" || rows.length === 0)) continue;
+    const value =
+      table === "tasks"
+        ? rows.map(taskFromRow).filter((t) => t !== null)
+        : rows;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(rows));
+      localStorage.setItem(storageKey, JSON.stringify(value));
       wrote += rows.length;
     } catch {
       // ignore
@@ -275,7 +314,10 @@ function applySqliteTablesToWeb(tables: BackupPayload["tables"]): number {
 
   const decks = tables.flashcard_decks;
   const cards = tables.flashcards;
-  if ((decks && decks.length > 0) || (cards && cards.length > 0)) {
+  if (
+    !onlySqliteBacked &&
+    ((decks && decks.length > 0) || (cards && cards.length > 0))
+  ) {
     let streakDays = 0;
     let lastStudyDate: string | null = null;
     try {
@@ -426,6 +468,7 @@ export async function buildBackupPayload(): Promise<BackupPayload> {
     schemaVersion: SCHEMA_VERSION,
     tables,
     client: collectClientPrefs(),
+    webLocalStorage: withoutSqliteBackedKeys(collectWebLocalStorage()),
   };
 }
 
@@ -592,12 +635,10 @@ export async function applyBackupPayload(
     }
 
     let rows = writeWebLocalStorage(payload.webLocalStorage);
-    if (
-      !payload.webLocalStorage ||
-      Object.keys(payload.webLocalStorage).length === 0
-    ) {
-      rows += applySqliteTablesToWeb(payload.tables);
-    }
+    rows += applySqliteTablesToWeb(
+      payload.tables,
+      Object.keys(payload.webLocalStorage ?? {}).length > 0,
+    );
 
     await rehydrateClientStores();
     applyClientPrefs(payload.client);
@@ -643,6 +684,21 @@ export async function applyBackupPayload(
   let rows = 0;
   try {
     ({ tables, rows } = await insertAll(payload.tables));
+    // Backup v1: anexos sem topic_key — deriva do tópico.
+    await db.execute(
+      `UPDATE attachments SET topic_key = COALESCE((SELECT t.subject_id || ':' || t.slug
+         FROM content_topics t WHERE t.id = attachments.topic_id), '')
+       WHERE topic_key = '' AND topic_id IS NOT NULL`,
+    );
+    // Backup web: tarefas/conteúdo/tema vêm no dump → tabelas vazias.
+    const dump = payload.webLocalStorage ?? {};
+    const fromDump = await importLocalStorageData(db, (k) => dump[k] ?? null);
+    rows += fromDump.length;
+    // Replace apaga app_settings: sem a flag, o próximo boot reimportaria o legado.
+    await db.execute(
+      "INSERT OR IGNORE INTO app_settings (key, value) VALUES ($1, $2)",
+      [LEGACY_IMPORT_FLAG, JSON.stringify({ restoredAt: new Date().toISOString() })],
+    );
   } catch (error) {
     if (snapshot) {
       await wipeUserTables(db);
@@ -651,6 +707,11 @@ export async function applyBackupPayload(
     throw error;
   }
 
+  const legacyDump = withoutSqliteBackedKeys(payload.webLocalStorage);
+  if (Object.keys(legacyDump).length > 0) {
+    rows += writeWebLocalStorage(legacyDump);
+    await rehydrateClientStores();
+  }
   applyClientPrefs(payload.client as BackupClientPrefs | undefined);
   return { tables, rows };
 }

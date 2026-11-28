@@ -1,14 +1,16 @@
 /**
  * Service de tarefas (Kanban)
  * ---------------------------
- * Persistência em localStorage até o CRUD SQLite estar ligado.
- * Em Tauri o mesmo storage cobre o webview; a tabela `tasks` já existe
- * em database.ts para a migração futura.
+ * Tauri: tabela SQLite `tasks` (fonte de verdade; seed vem de db/seed.ts).
+ * Browser (vite sem Tauri): localStorage — a chave também é a origem do
+ * import único para o SQLite (db/legacyImport.ts).
  */
 
 import type { Task, TaskStatus } from "../types";
+import { execute, isTauriRuntime, query } from "./database";
 
-const STORAGE_KEY = "study-bloom.tasks.v1";
+export const TASKS_STORAGE_KEY = "study-bloom.tasks.v1";
+const STORAGE_KEY = TASKS_STORAGE_KEY;
 
 export type TaskPriority = "alta" | "media" | "baixa";
 
@@ -182,11 +184,10 @@ function normalizeTask(raw: unknown): Task | null {
   };
 }
 
-function readStore(): Task[] | null {
-  if (typeof localStorage === "undefined") return null;
+/** JSON do localStorage → tarefas válidas; null se ausente/corrompido. */
+export function parseStoredTasks(raw: string | null): Task[] | null {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return null;
     // Chave existe (mesmo `[]`) → não ressemear. Board vazio após deletes deve persistir.
@@ -195,6 +196,61 @@ function readStore(): Task[] | null {
       .filter((t): t is Task => t !== null);
   } catch {
     return null;
+  }
+}
+
+function readStore(): Task[] | null {
+  if (typeof localStorage === "undefined") return null;
+  return parseStoredTasks(localStorage.getItem(STORAGE_KEY));
+}
+
+export const UPSERT_TASK_SQL = `INSERT OR REPLACE INTO tasks
+  (id, title, subject_id, status, tag, due_date, sort_order)
+  VALUES ($1, $2, $3, $4, $5, $6, $7)`;
+
+export function taskToParams(task: Task, index: number): unknown[] {
+  return [
+    task.id,
+    task.title,
+    task.subjectId,
+    task.status,
+    task.tag,
+    task.dueDate ?? null,
+    index,
+  ];
+}
+
+export function taskFromRow(row: Record<string, unknown>): Task | null {
+  return normalizeTask({
+    id: row.id,
+    title: row.title,
+    subjectId: row.subject_id,
+    status: row.status,
+    tag: row.tag,
+    dueDate: row.due_date ?? undefined,
+  });
+}
+
+/** SQLite: grava só linhas alteradas e apaga as removidas (ordem = sort_order). */
+async function writeTasks(prev: Task[], next: Task[]): Promise<void> {
+  if (!isTauriRuntime()) {
+    writeStore(next);
+    return;
+  }
+  const before = new Map(
+    prev.map((t, i) => [t.id, JSON.stringify(taskToParams(t, i))]),
+  );
+  for (const [i, task] of next.entries()) {
+    const params = taskToParams(task, i);
+    if (before.get(task.id) !== JSON.stringify(params)) {
+      await execute(UPSERT_TASK_SQL, params);
+    }
+  }
+  const keep = new Set(next.map((t) => t.id));
+  for (const task of prev) {
+    if (!keep.has(task.id)) {
+      await execute("DELETE FROM tasks WHERE id = $1", [task.id]);
+    }
   }
 }
 
@@ -231,8 +287,14 @@ export function formatDueLabel(dueDate?: string): string | null {
   });
 }
 
-/** Lista tarefas; na 1ª visita semeia o mock e grava no store local. */
+/** Lista tarefas. Browser: na 1ª visita semeia o mock no store local. */
 export async function listTasks(): Promise<Task[]> {
+  if (isTauriRuntime()) {
+    const rows = await query<Record<string, unknown>>(
+      "SELECT * FROM tasks ORDER BY sort_order, id",
+    );
+    return rows.map(taskFromRow).filter((t): t is Task => t !== null);
+  }
   const stored = readStore();
   if (stored) return cloneTasks(stored);
   const seed = cloneTasks(SEED_TASKS);
@@ -249,7 +311,7 @@ async function mutate(
   const run = async (): Promise<Task[]> => {
     const current = await listTasks();
     const next = updater(current);
-    writeStore(next);
+    await writeTasks(current, next);
     return cloneTasks(next);
   };
   const result = mutateQueue.then(run, run);

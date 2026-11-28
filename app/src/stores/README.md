@@ -11,5 +11,5 @@ Para dados persistentes (gravar no PC), prefira `services/`.
 
 - `presetId` / `accentHex` — accent pastel (P3); aplica `--color-bloom-*`, `--color-primary`, `--color-accent`
 - `mode` — `light` | `dark` | `system` (P4); aplica `data-theme` / `.dark`
-- Persistência: `services/themePersistence.ts` (plugin-store + localStorage)
+- Persistência: `services/themePersistence.ts` (SQLite no Tauri, localStorage no browser)
 - UI accent: `ThemePersonalizeModal` · UI mode: `ThemeToggle`

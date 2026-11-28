@@ -52,10 +52,17 @@ A namorada pode trabalhar **muito tempo só no frontend** sem mexer em Rust.
 
 1. Página `InicioPage` chama o hook `useSubjects()`.
 2. O hook chama `listSubjects()` em `services/subjects.ts`.
-3. Hoje retorna dados mock (iguais ao Figma).
-4. Depois, o mesmo service fará `SELECT` no SQLite.
+3. O service decide onde ler/gravar (`isTauriRuntime()` em `services/database.ts`).
 
-Assim a tela **não muda** quando trocarmos mock → banco.
+Assim a tela **não muda** quando um service troca localStorage → SQLite.
+
+## Persistência (estado atual)
+
+- **SQLite no Tauri, localStorage no browser (`npm run dev`):** tarefas (`tasks.ts`), conteúdo — tópicos, blocos e metadados de anexos (`content.ts`) — e tema (`themePersistence.ts`, chave `theme.prefs` em `app_settings`; o localStorage fica só como cache de boot para não piscar o tema).
+- **Ainda só localStorage (também no Tauri):** disciplinas, grade, calendário, lembretes, notas, flashcards, laboratório, checklist do dashboard e os stores Zustand (favoritos, foco, semestre, settings). As tabelas SQLite desses tipos só têm o seed e não são lidas.
+- **Schema versionado:** `db/migrations.ts` (v1 idempotente; v2 recria `tasks`/`content_*`/`attachments` sem FK para `subjects` e com `attachments.topic_key`). Cada versão fica em `schema_migrations`.
+- **Import único:** no 1º boot Tauri com v2, `db/legacyImport.ts` copia do localStorage para tabelas vazias e grava a flag `legacy_import_v2`. O localStorage não é apagado.
+- **Backup (`backup.ts`):** no Tauri exporta as tabelas + dump das chaves localStorage que ainda não migraram.
 
 ## Regras de ouro (para não bagunçar)
 

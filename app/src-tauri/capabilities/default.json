@@ -26,7 +26,6 @@
     "dialog:allow-ask",
     "dialog:allow-confirm",
     "notification:default",
-    "store:default",
     "updater:default",
     "process:default"
   ]

@@ -309,9 +309,9 @@ export async function seedIfEmpty(db: Database): Promise<boolean> {
     for (let ai = 0; ai < t.attachments.length; ai++) {
       const [id, name, kind, meta] = t.attachments[ai];
       await db.execute(
-        `INSERT INTO attachments (id, topic_id, subject_id, name, kind, meta, path, sort_order)
-         VALUES ($1, $2, $3, $4, $5, $6, NULL, $7)`,
-        [id, t.id, t.subjectId, name, kind, meta, ai],
+        `INSERT INTO attachments (id, topic_key, topic_id, subject_id, name, kind, meta, path, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, $8)`,
+        [id, `${t.subjectId}:${t.slug}`, t.id, t.subjectId, name, kind, meta, ai],
       );
     }
   }

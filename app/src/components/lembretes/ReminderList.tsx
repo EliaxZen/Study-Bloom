@@ -1,6 +1,7 @@
 import { Check, Clock, Pencil, Trash2 } from "lucide-react";
 import type { Reminder } from "../../types";
 import { PASTEL_BG } from "../../lib/colors";
+import { isOverdue } from "../../lib/dueDates";
 import { formatReminderWhen } from "../../services/reminders";
 import { cn } from "../../lib/utils";
 import { StatusMessage } from "../ui/StatusMessage";
@@ -44,6 +45,11 @@ export function ReminderList({
               <Clock className="h-4 w-4 shrink-0 text-ink/70" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-ink/70">
+                  {isOverdue(reminder.datetime, reminder.completed) ? (
+                    <span className="mr-1.5 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                      Atrasado
+                    </span>
+                  ) : null}
                   {formatReminderWhen(reminder.datetime)}
                 </p>
                 <p

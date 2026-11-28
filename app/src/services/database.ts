@@ -10,7 +10,7 @@
  * CRUD API — contrato para outros agents (substituir MOCK_* nos services)
  * ---------------------------------------------------------------------------
  * Sempre: `const db = await getDb()` — ou `query` / `execute` abaixo.
- * No browser Vite puro, getDb lança; services mantêm MOCK até `dev:tauri`.
+ * No browser Vite puro, getDb lança; services usam localStorage (isTauriRuntime).
  *
  * semester
  *   SELECT * FROM semester WHERE is_active = 1 LIMIT 1
@@ -52,9 +52,9 @@
  * favorites
  *   UNIQUE(entity_type, entity_id); types: subject|topic|deck|snippet|event
  *
- * app_settings + theme_prefs  → services/settings.ts
- *   app_settings: KV genérico (getSetting/setSetting)
- *   theme_prefs: mode light|dark|system + accent
+ * app_settings  → services/themePersistence.ts (chave theme.prefs)
+ *   + flag legacy_import_v2 (db/legacyImport.ts)
+ *   theme_prefs: legado v1, não é mais lido/gravado
  * ---------------------------------------------------------------------------
  */
 
@@ -62,7 +62,7 @@ import Database from "@tauri-apps/plugin-sql";
 import type { QueryResult } from "@tauri-apps/plugin-sql";
 import {
   MIGRATION_V1_STATEMENTS,
-  SCHEMA_VERSION,
+  MIGRATION_V2_SQL,
 } from "./db/migrations";
 import { seedIfEmpty } from "./db/seed";
 
@@ -71,7 +71,7 @@ const DB_URL = "sqlite:study-bloom.db";
 let db: Database | null = null;
 let initPromise: Promise<Database | null> | null = null;
 
-function isTauriRuntime(): boolean {
+export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
@@ -110,21 +110,33 @@ export async function execute(
   return database.execute(sql, bindValues);
 }
 
+async function isApplied(database: Database, version: number) {
+  const rows = await database.select<{ version: number }[]>(
+    "SELECT version FROM schema_migrations WHERE version = $1",
+    [version],
+  );
+  return rows.length > 0;
+}
+
 async function applyMigrations(database: Database): Promise<void> {
   for (const statement of MIGRATION_V1_STATEMENTS) {
     await database.execute(statement);
   }
-
-  const applied = await database.select<{ version: number }[]>(
-    "SELECT version FROM schema_migrations WHERE version = $1",
-    [SCHEMA_VERSION],
-  );
-
-  if (applied.length === 0) {
+  if (!(await isApplied(database, 1))) {
     await database.execute(
       "INSERT INTO schema_migrations (version, applied_at) VALUES ($1, $2)",
-      [SCHEMA_VERSION, new Date().toISOString()],
+      [1, new Date().toISOString()],
     );
+  }
+
+  if (!(await isApplied(database, 2))) {
+    try {
+      await database.execute(MIGRATION_V2_SQL);
+    } catch (err) {
+      // Pool: o ROLLBACK pode cair noutra conexão; sem COMMIT o SQLite descarta no próximo boot.
+      await database.execute("ROLLBACK").catch(() => undefined);
+      throw err;
+    }
   }
 }
 
@@ -146,6 +158,12 @@ export async function initDatabase(): Promise<Database | null> {
       if (seeded) {
         console.info("[Study Bloom] Seed inicial aplicado (banco vazio).");
       }
+      // Dinâmico: legacyImport depende de tasks/content, que dependem deste módulo.
+      const { importLegacyLocalStorageOnce } = await import("./db/legacyImport");
+      await importLegacyLocalStorageOnce(
+        database,
+        typeof localStorage === "undefined" ? undefined : localStorage,
+      );
       return database;
     })().catch((err) => {
       initPromise = null;

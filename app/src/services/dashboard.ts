@@ -21,6 +21,9 @@ import { listCalendarEvents, toLocalIsoDate } from "./calendar";
 import { listGrades } from "./grades";
 import { getCurrentWeekDay, listScheduleSlots } from "./schedule";
 import { listTasks, setTaskStatus } from "./tasks";
+import { listReminders } from "./reminders";
+import { listDueCards } from "./flashcards";
+import { isDueToday, isOverdue } from "../lib/dueDates";
 
 export type AgendaItem = {
   id: string;
@@ -35,6 +38,15 @@ export type DeliveryItem = {
   title: string;
   when: string;
   done: boolean;
+  /** Prazo em dia anterior a hoje e não concluído */
+  overdue: boolean;
+};
+
+export type TodaySummary = {
+  tasksToday: number;
+  overdueTasks: number;
+  remindersToday: number;
+  flashcardsDue: number;
 };
 
 export type DashboardStat = {
@@ -280,6 +292,7 @@ function taskToDelivery(task: Task): DeliveryDraft {
     title: task.title,
     when: formatWhen(task.dueDate, done),
     done,
+    overdue: isOverdue(task.dueDate, done),
     sortDate: task.dueDate,
   };
 }
@@ -307,6 +320,7 @@ export async function getUpcomingDeliveries(): Promise<DeliveryItem[]> {
       title: event.title,
       when: formatWhen(event.date, done),
       done,
+      overdue: false, // eventos passados já ficam fora da lista
       sortDate: event.date,
     });
   }
@@ -324,6 +338,7 @@ export async function getUpcomingDeliveries(): Promise<DeliveryItem[]> {
 
   items.sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
+    if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
     if (a.sortDate && b.sortDate) {
       try {
         return compareAsc(parseISO(a.sortDate), parseISO(b.sortDate));
@@ -340,4 +355,24 @@ export async function getUpcomingDeliveries(): Promise<DeliveryItem[]> {
     void sortDate;
     return rest;
   });
+}
+
+/** Resumo do card "Hoje" (dia civil local). Aulas vêm de getTodayAgenda. */
+export async function getTodaySummary(now = new Date()): Promise<TodaySummary> {
+  const [tasks, reminders, dueCards] = await Promise.all([
+    safeCall(listTasks, [] as Awaited<ReturnType<typeof listTasks>>),
+    safeCall(listReminders, [] as Awaited<ReturnType<typeof listReminders>>),
+    safeCall(() => listDueCards(), [] as Awaited<ReturnType<typeof listDueCards>>),
+  ]);
+  return {
+    tasksToday: tasks.filter(
+      (t) => t.status !== "done" && isDueToday(t.dueDate, now),
+    ).length,
+    overdueTasks: tasks.filter((t) => isOverdue(t.dueDate, t.status === "done", now))
+      .length,
+    remindersToday: reminders.filter(
+      (r) => !r.completed && isDueToday(r.datetime, now),
+    ).length,
+    flashcardsDue: dueCards.length,
+  };
 }

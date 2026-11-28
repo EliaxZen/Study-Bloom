@@ -1,11 +1,13 @@
 /**
  * Conteúdo por disciplina (tópicos + blocos)
  * ------------------------------------------
- * Persistência local (localStorage) alinhada ao schema
- * content_topics / content_blocks. Anexos: hooks para o agente de anexos.
+ * Tauri: SQLite content_topics / content_blocks / attachments (topic_key).
+ * Browser: localStorage — também origem do import único (db/legacyImport.ts).
+ * Anexos: hooks para o agente de anexos.
  */
 
 import type { SubjectColor } from "../types";
+import { execute, isTauriRuntime, query } from "./database";
 import { getSubjectById } from "./subjects";
 
 export type ContentAttachment = {
@@ -59,7 +61,8 @@ export type ContentPageData = {
   attachments: ContentAttachment[];
 };
 
-const STORAGE_TOPICS = "study-bloom-content-topics";
+export const CONTENT_TOPICS_STORAGE_KEY = "study-bloom-content-topics";
+const STORAGE_TOPICS = CONTENT_TOPICS_STORAGE_KEY;
 /** Hook anexos: chave compartilhada — o agente de anexos lê/grava aqui. */
 export const STORAGE_ATTACHMENTS = "study-bloom-content-attachments";
 
@@ -272,7 +275,92 @@ function writeJson(key: string, value: unknown): void {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-function loadTopics(): ContentTopicRecord[] {
+export const UPSERT_TOPIC_SQL = `INSERT INTO content_topics
+  (id, subject_id, slug, title, tag, breadcrumb, sort_order)
+  VALUES ($1, $2, $3, $4, $5, $6, $7)
+  ON CONFLICT(id) DO UPDATE SET subject_id = excluded.subject_id,
+    slug = excluded.slug, title = excluded.title, tag = excluded.tag,
+    breadcrumb = excluded.breadcrumb, sort_order = excluded.sort_order`;
+
+export const UPSERT_BLOCK_SQL = `INSERT OR REPLACE INTO content_blocks
+  (id, topic_id, kind, body, sort_order) VALUES ($1, $2, $3, $4, $5)`;
+
+export const UPSERT_ATTACHMENT_SQL = `INSERT OR REPLACE INTO attachments
+  (id, topic_key, topic_id, subject_id, name, kind, meta, path, sort_order)
+  VALUES ($1, $2, NULL, $3, $4, $5, $6, $7, $8)`;
+
+export function topicToParams(topic: ContentTopicRecord): unknown[] {
+  return [
+    topic.id,
+    topic.subjectId,
+    topic.slug,
+    topic.title,
+    topic.tag,
+    slugToBreadcrumb(topic.slug),
+    topic.sortOrder,
+  ];
+}
+
+export function blockToParams(topicId: string, block: ContentBlock): unknown[] {
+  return [block.id, topicId, block.kind, block.body, block.sortOrder];
+}
+
+export function attachmentToParams(
+  topicKey: string,
+  attachment: ContentAttachment,
+  index: number,
+): unknown[] {
+  return [
+    attachment.id,
+    topicKey,
+    topicKey.split(":")[0] || null,
+    attachment.name,
+    attachment.kind,
+    attachment.meta ?? "",
+    attachment.path ?? null,
+    index,
+  ];
+}
+
+type TopicRow = {
+  id: string;
+  subject_id: string;
+  slug: string;
+  title: string;
+  tag: string;
+  sort_order: number;
+};
+type BlockRow = {
+  id: string;
+  topic_id: string;
+  kind: string;
+  body: string;
+  sort_order: number;
+};
+
+async function loadTopics(): Promise<ContentTopicRecord[]> {
+  if (isTauriRuntime()) {
+    const [topicRows, blockRows] = await Promise.all([
+      query<TopicRow>("SELECT * FROM content_topics ORDER BY sort_order, id"),
+      query<BlockRow>("SELECT * FROM content_blocks ORDER BY sort_order, id"),
+    ]);
+    return topicRows.map((t) => ({
+      id: t.id,
+      subjectId: t.subject_id,
+      slug: t.slug,
+      title: t.title,
+      tag: t.tag,
+      sortOrder: t.sort_order,
+      blocks: blockRows
+        .filter((b) => b.topic_id === t.id)
+        .map((b) => ({
+          id: b.id,
+          kind: b.kind as ContentBlockKind,
+          body: b.body,
+          sortOrder: b.sort_order,
+        })),
+    }));
+  }
   const stored = readJson<ContentTopicRecord[] | null>(STORAGE_TOPICS, null);
   if (stored && Array.isArray(stored) && stored.length > 0) return stored;
   const seeded = seedTopics();
@@ -280,8 +368,23 @@ function loadTopics(): ContentTopicRecord[] {
   return seeded;
 }
 
-function saveTopics(topics: ContentTopicRecord[]): void {
-  writeJson(STORAGE_TOPICS, topics);
+/** Persiste um tópico alterado; `all` já contém a versão nova (browser grava a lista). */
+async function saveTopic(
+  topic: ContentTopicRecord,
+  all: ContentTopicRecord[],
+): Promise<void> {
+  if (!isTauriRuntime()) {
+    writeJson(STORAGE_TOPICS, all);
+    return;
+  }
+  await execute(UPSERT_TOPIC_SQL, topicToParams(topic));
+  for (const block of topic.blocks) {
+    await execute(UPSERT_BLOCK_SQL, blockToParams(topic.id, block));
+  }
+  await execute(
+    "DELETE FROM content_blocks WHERE topic_id = $1 AND id NOT IN (SELECT value FROM json_each($2))",
+    [topic.id, JSON.stringify(topic.blocks.map((b) => b.id))],
+  );
 }
 
 function slugToBreadcrumb(slug: string) {
@@ -320,11 +423,11 @@ function findTopicExact(
 }
 
 /** Deep link: só o par subjectId+slug da URL — nunca “herdar” tópico de outra disciplina. */
-function ensureTopic(
+async function ensureTopic(
   topics: ContentTopicRecord[],
   subjectId: string,
   slug: string,
-): { topics: ContentTopicRecord[]; topic: ContentTopicRecord } {
+): Promise<{ topics: ContentTopicRecord[]; topic: ContentTopicRecord }> {
   const existing = findTopicExact(topics, subjectId, slug);
   if (existing) {
     return { topics, topic: existing };
@@ -347,7 +450,7 @@ function ensureTopic(
     ],
   };
   const next = [...topics, created];
-  saveTopics(next);
+  await saveTopic(created, next);
   return { topics: next, topic: created };
 }
 
@@ -355,6 +458,13 @@ function ensureTopic(
 export async function listAttachmentsForTopic(
   topicKey: string,
 ): Promise<ContentAttachment[]> {
+  if (isTauriRuntime()) {
+    const rows = await query<ContentAttachment>(
+      "SELECT id, name, kind, meta, path FROM attachments WHERE topic_key = $1 ORDER BY sort_order, id",
+      [topicKey],
+    );
+    return rows;
+  }
   const all = readJson<Record<string, ContentAttachment[]>>(
     STORAGE_ATTACHMENTS,
     {},
@@ -378,6 +488,19 @@ export async function saveAttachmentsForTopic(
   topicKey: string,
   attachments: ContentAttachment[],
 ): Promise<void> {
+  if (isTauriRuntime()) {
+    for (const [i, attachment] of attachments.entries()) {
+      await execute(
+        UPSERT_ATTACHMENT_SQL,
+        attachmentToParams(topicKey, attachment, i),
+      );
+    }
+    await execute(
+      "DELETE FROM attachments WHERE topic_key = $1 AND id NOT IN (SELECT value FROM json_each($2))",
+      [topicKey, JSON.stringify(attachments.map((a) => a.id))],
+    );
+    return;
+  }
   const all = readJson<Record<string, ContentAttachment[]>>(
     STORAGE_ATTACHMENTS,
     {},
@@ -438,10 +561,11 @@ export async function getContentPage(
     throw new Error("Disciplina não encontrada.");
   }
 
-  let topics = loadTopics();
-  const ensured = ensureTopic(topics, resolvedSubjectId, resolvedSlug);
-  topics = ensured.topics;
-  const topic = ensured.topic;
+  const { topic } = await ensureTopic(
+    await loadTopics(),
+    resolvedSubjectId,
+    resolvedSlug,
+  );
   const topicKey = `${resolvedSubjectId}:${resolvedSlug}`;
   const attachments = await listAttachmentsForTopic(topicKey);
 
@@ -467,11 +591,11 @@ export async function updateTopicMeta(
   topicId: string,
   patch: Partial<Pick<ContentTopicRecord, "title" | "tag">>,
 ): Promise<ContentTopicRecord | null> {
-  const topics = loadTopics();
+  const topics = await loadTopics();
   const idx = topics.findIndex((t) => t.id === topicId);
   if (idx < 0) return null;
   topics[idx] = { ...topics[idx], ...patch };
-  saveTopics(topics);
+  await saveTopic(topics[idx], topics);
   return topics[idx];
 }
 
@@ -479,12 +603,12 @@ export async function saveTopicBlocks(
   topicId: string,
   blocks: ContentBlock[],
 ): Promise<ContentTopicRecord | null> {
-  const topics = loadTopics();
+  const topics = await loadTopics();
   const idx = topics.findIndex((t) => t.id === topicId);
   if (idx < 0) return null;
   const normalized = blocks.map((b, i) => ({ ...b, sortOrder: i }));
   topics[idx] = { ...topics[idx], blocks: normalized };
-  saveTopics(topics);
+  await saveTopic(topics[idx], topics);
   return topics[idx];
 }
 
@@ -493,7 +617,7 @@ export async function addContentBlock(
   kind: ContentBlockKind,
   body?: string,
 ): Promise<ContentBlock | null> {
-  const topics = loadTopics();
+  const topics = await loadTopics();
   const idx = topics.findIndex((t) => t.id === topicId);
   if (idx < 0) return null;
 
@@ -518,7 +642,7 @@ export async function addContentBlock(
     ...topics[idx],
     blocks: [...topics[idx].blocks, block],
   };
-  saveTopics(topics);
+  await saveTopic(topics[idx], topics);
   return block;
 }
 
@@ -527,14 +651,14 @@ export async function updateContentBlock(
   blockId: string,
   patch: Partial<Pick<ContentBlock, "body" | "kind">>,
 ): Promise<ContentBlock | null> {
-  const topics = loadTopics();
+  const topics = await loadTopics();
   const tIdx = topics.findIndex((t) => t.id === topicId);
   if (tIdx < 0) return null;
   const blocks = topics[tIdx].blocks.map((b) =>
     b.id === blockId ? { ...b, ...patch } : b,
   );
   topics[tIdx] = { ...topics[tIdx], blocks };
-  saveTopics(topics);
+  await saveTopic(topics[tIdx], topics);
   return blocks.find((b) => b.id === blockId) ?? null;
 }
 
@@ -542,14 +666,14 @@ export async function removeContentBlock(
   topicId: string,
   blockId: string,
 ): Promise<boolean> {
-  const topics = loadTopics();
+  const topics = await loadTopics();
   const tIdx = topics.findIndex((t) => t.id === topicId);
   if (tIdx < 0) return false;
   const blocks = topics[tIdx].blocks
     .filter((b) => b.id !== blockId)
     .map((b, i) => ({ ...b, sortOrder: i }));
   topics[tIdx] = { ...topics[tIdx], blocks };
-  saveTopics(topics);
+  await saveTopic(topics[tIdx], topics);
   return true;
 }
 

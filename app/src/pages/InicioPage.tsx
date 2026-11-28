@@ -16,11 +16,13 @@ import {
   EMPTY_DASHBOARD_STATS,
   getDashboardStats,
   getTodayAgenda,
+  getTodaySummary,
   getUpcomingDeliveries,
   setDeliveryDone,
   type AgendaItem,
   type DashboardStat,
   type DeliveryItem,
+  type TodaySummary,
 } from "../services/dashboard";
 
 const SHORT_NAMES: Record<string, string> = {
@@ -54,21 +56,24 @@ export function InicioPage() {
   const [stats, setStats] = useState<DashboardStat[]>([]);
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
   const [deliveries, setDeliveries] = useState<DeliveryItem[]>([]);
+  const [summary, setSummary] = useState<TodaySummary | null>(null);
   const [dashLoading, setDashLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [s, a, d] = await Promise.all([
+        const [s, a, d, t] = await Promise.all([
           getDashboardStats(),
           getTodayAgenda(),
           getUpcomingDeliveries(),
+          getTodaySummary(),
         ]);
         if (!alive) return;
         setStats(s);
         setAgenda(a);
         setDeliveries(d);
+        setSummary(t);
       } catch {
         if (!alive) return;
         setStats(EMPTY_DASHBOARD_STATS.map((s) => ({ ...s })));
@@ -93,28 +98,52 @@ export function InicioPage() {
               ...d,
               done: nextDone,
               when: nextDone ? "Concluído" : "…",
+              overdue: nextDone ? false : d.overdue,
             }
           : d,
       ),
     );
     try {
       await setDeliveryDone(delivery.id, nextDone);
-      const [refreshed, nextStats] = await Promise.all([
+      const [refreshed, nextStats, nextSummary] = await Promise.all([
         getUpcomingDeliveries(),
         getDashboardStats(),
+        getTodaySummary(),
       ]);
       setDeliveries(refreshed);
       setStats(nextStats);
+      setSummary(nextSummary);
     } catch {
       setDeliveries((prev) =>
         prev.map((d) =>
           d.id === delivery.id
-            ? { ...d, done: delivery.done, when: delivery.when }
+            ? {
+                ...d,
+                done: delivery.done,
+                when: delivery.when,
+                overdue: delivery.overdue,
+              }
             : d,
         ),
       );
     }
   }
+
+  const todayTiles = summary
+    ? [
+        { label: "Aulas hoje", value: agenda.length, to: "/grade" },
+        { label: "Tarefas para hoje", value: summary.tasksToday, to: "/kanban" },
+        {
+          label: "Tarefas atrasadas",
+          value: summary.overdueTasks,
+          to: "/kanban",
+          alert: summary.overdueTasks > 0,
+        },
+        { label: "Lembretes hoje", value: summary.remindersToday, to: "/lembretes" },
+        { label: "Flashcards p/ revisar", value: summary.flashcardsDue, to: "/revisao" },
+      ]
+    : [];
+  const todayEmpty = todayTiles.every((tile) => tile.value === 0);
 
   // Qualquer disciplina cadastrada — sem filtrar por seed/Figma
   const spotlight = subjects.slice(0, 4);
@@ -154,6 +183,51 @@ export function InicioPage() {
           ))
         )}
       </motion.div>
+
+      <section className="rounded-2xl border border-bloom-100/80 bg-surface p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-ink">Hoje</h2>
+          <span className="rounded-full bg-pastel-lavender px-3 py-1 text-xs font-medium text-bloom-700">
+            {todayLabel()}
+          </span>
+        </div>
+        {dashLoading && !summary ? (
+          <StatusMessage>Carregando o dia…</StatusMessage>
+        ) : todayEmpty ? (
+          <StatusMessage variant="empty">
+            Dia tranquilo por aqui ✦ nada de aulas, prazos, lembretes ou
+            revisões para hoje.
+          </StatusMessage>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {todayTiles.map((tile) => (
+              <li key={tile.label}>
+                <Link
+                  to={tile.to}
+                  className={cn(
+                    "flex h-full flex-col gap-1 rounded-xl px-3 py-3 transition hover:brightness-[0.98]",
+                    tile.alert
+                      ? "bg-rose-100 text-rose-700"
+                      : "bg-bloom-50 text-ink",
+                  )}
+                >
+                  <span className="text-2xl font-bold tracking-tight">
+                    {tile.value}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-xs",
+                      tile.alert ? "font-semibold" : "text-muted",
+                    )}
+                  >
+                    {tile.label}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-bloom-100/80 bg-surface p-5 shadow-sm">
@@ -285,7 +359,13 @@ export function InicioPage() {
                       </Link>
                     )}
                   </div>
-                  <span className="text-xs text-muted">{delivery.when}</span>
+                  {delivery.overdue ? (
+                    <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                      Atrasada · {delivery.when}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted">{delivery.when}</span>
+                  )}
                 </li>
               ))}
             </ul>
